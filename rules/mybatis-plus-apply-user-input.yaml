@@ -1,0 +1,27 @@
+rules:
+  - id: mybatis-plus-apply-user-input
+    languages:
+      - java
+    severity: ERROR
+    message: >-
+      MyBatis-Plus QueryWrapper 的 apply() 方法参数不是字面量常量，可能拼接了用户可控输入，
+      存在 SQL 注入风险。apply() 会将参数原样拼接到 SQL 中，不应接收任何外部输入。
+      应避免在 apply() 中使用变量或表达式，改用 eq()、like() 等安全的条件构造方法。
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+      category: security
+      technology:
+        - mybatis-plus
+        - spring-boot
+      confidence: HIGH
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://baomidou.com/guides/wrapper/#apply
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+    patterns:
+      - pattern: $X.apply(...)
+      - pattern-not-regex: '\.apply\s*\(\s*"[^"]*"\s*\)'

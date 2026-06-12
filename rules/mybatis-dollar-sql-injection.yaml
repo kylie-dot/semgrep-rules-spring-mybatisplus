@@ -1,0 +1,31 @@
+rules:
+  - id: mybatis-dollar-sql-injection
+    languages:
+      - generic
+    severity: ERROR
+    message: >-
+      MyBatis Mapper XML 中使用了 ${} 字符串替换，可能导致 SQL 注入。
+      如果 ${} 中的变量可由用户控制，攻击者可以篡改 SQL 语句结构。
+      应使用 #{}（参数化查询）替代，或对动态表名/列名做严格白名单校验。
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+      category: security
+      technology:
+        - mybatis
+        - mybatis-plus
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://mybatis.org/mybatis-3/sqlmap-xml.html#String_Substitution
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+    paths:
+      include:
+        - "*.xml"
+    pattern-regex: '<(select|insert|update|delete)[^>]*>.*?\$\{[^}]+\}'
+    fix-regex:
+      regex: '\$\{([^}]+)\}'
+      replacement: '#{$1}'

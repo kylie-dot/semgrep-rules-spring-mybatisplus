@@ -1,0 +1,43 @@
+rules:
+  - id: tls-hostname-verifier-disabled
+    languages:
+      - java
+    severity: ERROR
+    message: >-
+      检测到 TLS HostnameVerifier 校验被绕过。这会完全绕过主机名验证，
+      导致中间人攻击者可以伪造任意证书进行 HTTPS 通信拦截。
+      应使用正确的证书校验逻辑，或使用平台默认的 HostnameVerifier。
+    metadata:
+      cwe: "CWE-295: Improper Certificate Validation"
+      owasp: "A02:2021 - Cryptographic Failures"
+      category: security
+      technology:
+        - java
+      confidence: HIGH
+      likelihood: LOW
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://docs.oracle.com/javase/8/docs/api/javax/net/ssl/HostnameVerifier.html
+        - https://cwe.mitre.org/data/definitions/295.html
+    patterns:
+      - pattern-either:
+          - pattern: |
+              HttpsURLConnection.setDefaultHostnameVerifier(new HostnameVerifier() {
+                public boolean verify(...) {
+                  return true;
+                }
+              })
+          - pattern: |
+              HttpsURLConnection.setDefaultHostnameVerifier(($P1, $P2) -> true)
+          - pattern: |
+              HttpsURLConnection.setDefaultHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+          - pattern: |
+              HttpsURLConnection.setDefaultHostnameVerifier(SSLConnectionSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER)
+          - pattern: |
+              $OBJ.setHostnameVerifier(($P1, $P2) -> true)
+          - pattern: |
+              $OBJ.setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+          - pattern: |
+              $OBJ.setHostnameVerifier(SSLConnectionSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER)

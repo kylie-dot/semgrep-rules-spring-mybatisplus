@@ -1,0 +1,27 @@
+rules:
+  - id: mybatis-plus-last-user-input
+    languages:
+      - java
+    severity: ERROR
+    message: >-
+      MyBatis-Plus QueryWrapper/LambdaQueryWrapper 的 last() 方法参数不是字面量常量，
+      可能直接拼接了用户可控的输入，存在 SQL 注入风险。last() 方法会将参数原样拼接到 SQL 末尾。
+      应使用 orderBy() 等安全方法，或确保 last() 仅使用硬编码常量。
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+      category: security
+      technology:
+        - mybatis-plus
+        - spring-boot
+      confidence: HIGH
+      likelihood: MEDIUM
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://baomidou.com/guides/wrapper/#last
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+    patterns:
+      - pattern: $X.last(...)
+      - pattern-not-regex: '\.last\s*\(\s*"[^"]*"\s*\)'

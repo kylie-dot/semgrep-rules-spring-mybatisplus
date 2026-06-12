@@ -1,0 +1,77 @@
+rules:
+  - id: sensitive-info-logging-field
+    languages:
+      - java
+    severity: WARNING
+    message: >-
+      检测到日志输出中包含敏感字段（password、token、secret、key 等）。
+      敏感信息被记录到日志后可能泄露。应脱敏处理或避免记录敏感字段。
+    metadata:
+      cwe: "CWE-532: Insertion of Sensitive Information into Log File"
+      owasp: "A04:2021 - Insecure Design"
+      category: security
+      technology:
+        - java
+        - spring-boot
+        - slf4j
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - vuln
+      references:
+        - https://cwe.mitre.org/data/definitions/532.html
+        - https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $LOGGER.$LEVEL(... + $OBJ.$FIELD)
+          - pattern: |
+              $LOGGER.$LEVEL($OBJ.$FIELD + ...)
+          - pattern: |
+              $LOGGER.$LEVEL("..." + $OBJ.$FIELD + "...")
+      - metavariable-regex:
+          metavariable: $LOGGER
+          regex: ^(log|logger|LOG|LOGGER|Log)$
+      - metavariable-regex:
+          metavariable: $LEVEL
+          regex: ^(info|debug|warn|warning|error|trace|fatal)$
+      - metavariable-regex:
+          metavariable: $FIELD
+          regex: (?i).*(password|passwd|pwd|token|secret|apiKey|api_key|privateKey|private_key|accessKey|access_key|credential|authorization|auth).*
+  - id: sensitive-info-logging-getter
+    languages:
+      - java
+    severity: WARNING
+    message: >-
+      检测到日志输出中包含敏感字段的 getter 返回值（如 getPassword()、getToken()）。
+      敏感信息被记录到日志后可能泄露。应脱敏处理或避免记录敏感字段。
+    metadata:
+      cwe: "CWE-532"
+      owasp: "A04:2021 - Insecure Design"
+      category: security
+      technology:
+        - java
+        - spring-boot
+      confidence: MEDIUM
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - vuln
+      references:
+        - https://cwe.mitre.org/data/definitions/532.html
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $LOGGER.$LEVEL(... + $OBJ.$GETTER(...))
+          - pattern: |
+              $LOGGER.$LEVEL($OBJ.$GETTER(...))
+      - metavariable-regex:
+          metavariable: $LOGGER
+          regex: ^(log|logger|LOG|LOGGER|Log)$
+      - metavariable-regex:
+          metavariable: $LEVEL
+          regex: ^(info|debug|warn|warning|error|trace|fatal)$
+      - metavariable-regex:
+          metavariable: $GETTER
+          regex: (?i)get(Password|Passwd|Pwd|Token|Secret|ApiKey|PrivateKey|AccessKey|Credential|Authorization|Auth)

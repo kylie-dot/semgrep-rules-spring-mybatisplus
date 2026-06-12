@@ -1,0 +1,38 @@
+rules:
+  - id: tls-trust-all-certificates
+    languages:
+      - java
+    severity: ERROR
+    message: >-
+      检测到 X509TrustManager 实现（匿名类或具名类）的 checkServerTrusted 和
+      checkClientTrusted 方法为空操作，信任所有证书，TLS 加密形同虚设。
+      应在校验失败时抛出 CertificateException，或使用 JVM 默认信任管理器。
+    metadata:
+      cwe: "CWE-295: Improper Certificate Validation"
+      owasp: "A02:2021 - Cryptographic Failures"
+      category: security
+      technology:
+        - java
+      confidence: HIGH
+      likelihood: LOW
+      impact: HIGH
+      subcategory:
+        - vuln
+      references:
+        - https://docs.oracle.com/javase/8/docs/api/javax/net/ssl/X509TrustManager.html
+        - https://cwe.mitre.org/data/definitions/295.html
+    pattern-either:
+      - pattern: |
+          new X509TrustManager() {
+            public void checkClientTrusted(...) {}
+            public void checkServerTrusted(...) {}
+            ...
+          }
+      - pattern: |
+          class $NAME implements X509TrustManager {
+            ...
+            public void checkClientTrusted(...) {}
+            ...
+            public void checkServerTrusted(...) {}
+            ...
+          }

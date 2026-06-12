@@ -1,0 +1,10 @@
+# Cloned example projects (too large, clone separately for testing)
+examples/mall/
+examples/mall-tiny/
+examples/ruoyi-vue-pro/
+examples/easyadmin/
+
+# IDE
+.idea/
+.vscode/
+*.iml

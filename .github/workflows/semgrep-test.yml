@@ -1,0 +1,29 @@
+name: Semgrep Rule Test
+
+on:
+  push:
+    paths:
+      - 'rules/**'
+      - 'tests/**'
+      - '.github/workflows/semgrep-test.yml'
+  pull_request:
+    paths:
+      - 'rules/**'
+      - 'tests/**'
+  workflow_dispatch:
+
+jobs:
+  semgrep-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Semgrep
+        run: pipx install semgrep
+
+      - name: Run Semgrep rules against tests
+        run: semgrep --config rules/ tests/
+
+      - name: Run Semgrep --test (verify ruleid/ok annotations)
+        run: semgrep --test --config rules/ tests/
+        continue-on-error: true

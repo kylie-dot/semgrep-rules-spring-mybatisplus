@@ -1,0 +1,41 @@
+rules:
+  - id: mybatis-plus-dynamic-sql-concat
+    languages:
+      - java
+    severity: WARNING
+    message: >-
+      MyBatis-Plus QueryWrapper 条件方法中使用了字符串拼接构造 SQL 条件值，
+      如果拼接内容来自用户输入则可能被注入恶意的 SQL 片段。
+      应使用参数化方式传入用户输入值，或对动态列名/表名做白名单校验。
+    metadata:
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      owasp: "A03:2021 - Injection"
+      category: security
+      technology:
+        - mybatis-plus
+        - spring-boot
+      confidence: MEDIUM
+      likelihood: LOW
+      impact: MEDIUM
+      subcategory:
+        - vuln
+      references:
+        - https://baomidou.com/guides/wrapper/
+        - https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+    patterns:
+      - pattern-either:
+          - pattern: $W.eq($S + ..., ...)
+          - pattern: $W.ne($S + ..., ...)
+          - pattern: $W.like($S + ..., ...)
+          - pattern: $W.in($S + ..., ...)
+          - pattern: $W.notIn($S + ..., ...)
+          - pattern: $W.between($S + ..., ...)
+          - pattern: $W.notBetween($S + ..., ...)
+          - pattern: $W.gt($S + ..., ...)
+          - pattern: $W.ge($S + ..., ...)
+          - pattern: $W.lt($S + ..., ...)
+          - pattern: $W.le($S + ..., ...)
+          - pattern: $W.orderByAsc($S + ...)
+          - pattern: $W.orderByDesc($S + ...)
+          - pattern: $W.groupBy($S + ...)
+          - pattern: $W.having($S + ..., ...)

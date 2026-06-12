@@ -1,0 +1,40 @@
+rules:
+  - id: spring-cors-wildcard
+    languages:
+      - java
+    severity: WARNING
+    message: >-
+      检测到 CORS 跨域配置允许任意来源（wildcard "*"）。
+      这会允许任意域名向应用发起跨域请求，可能导致 CSRF 攻击或敏感数据泄露。
+      应将 allowedOrigins 限制为明确信任的域名列表，避免在生产环境中使用 "*"。
+    metadata:
+      cwe: "CWE-942: Permissive Cross-domain Policy with Untrusted Domains"
+      owasp: "A05:2021 - Security Misconfiguration"
+      category: security
+      technology:
+        - spring-boot
+        - spring-mvc
+      confidence: HIGH
+      likelihood: MEDIUM
+      impact: MEDIUM
+      subcategory:
+        - vuln
+      references:
+        - https://docs.spring.io/spring-framework/reference/web/webmvc-cors.html
+        - https://portswigger.net/web-security/cors
+    patterns:
+      - pattern-either:
+          - pattern: |
+              @CrossOrigin(origins = "*")
+          - pattern: |
+              @CrossOrigin("*")
+          - pattern: |
+              @CrossOrigin(value = "*")
+          - pattern: |
+              $CORS.allowedOrigins("*")
+          - pattern: |
+              $CORS.addAllowedOrigin("*")
+          - pattern: |
+              $REGISTRY.addMapping("...").allowedOrigins("*")
+          - pattern: |
+              $REGISTRY.addMapping("...").allowedOriginPatterns("*")
